@@ -262,6 +262,23 @@ Reusable copy for sequences and replies.
   **Never retry an unclear send with a new id** - the person gets it twice.
 - Show the user the exact text and get a yes before any send.
 
+### Text messages (SMS)
+
+- `send_sms {leadId, body, requestId?}` - one plain-text text to one contact, sent **immediately** from
+  the workspace's own Twilio number (no 30-second undo). It counts against the daily send cap.
+  `send_reply` also answers an existing text thread: pass `threadId` and a plain `body`. Texts are
+  sent as written: `{{firstName}}`-style variables are not filled in.
+- **Warm contacts only.** Text a person who already replied, booked, spoke to the user, or agreed to be
+  texted. Never use it for cold outreach or bulk. Get a clear yes from the user before each text.
+- Plain text, at most 1600 characters. No HTML, no images. Long texts cost more (one charge per part).
+- Needs a plan with Calls, and SMS turned on by an admin in Settings > Calls. The contact needs a phone
+  in international format (`+14155550100`).
+- If the result says `sent: "unknown"`, delivery is unconfirmed. **Do not resend.** Tell the user and
+  check the conversation first. Reuse the same `requestId` after a timeout, never a new one.
+- A contact who replied STOP (or is on the blocklist) is skipped. A STOP blocks texts from the whole
+  workspace but not email or calls. Do not try to work around it.
+- There is no SMS sequence step and no newsletter SMS yet. Sequences cannot send texts.
+
 ## Diagnose "running but not sending"
 
 | Cause | Check |
